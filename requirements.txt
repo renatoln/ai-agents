@@ -1,0 +1,13 @@
+# Gemini/AuditoriaTRT/requirements.txt
+google-genai
+python-dotenv
+
+# OpenAI
+openai
+
+#pypdf
+pymupdf
+
+
+#Ollama
+ollama
