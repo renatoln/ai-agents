@@ -1,0 +1,31 @@
+sequenceDiagram
+    autonumber
+    actor Usuario as Usuário
+    participant Harness as Seu Código Python<br/>(Harness / Memória)
+    participant Tools as Ferramentas Locais<br/>(DB_PEDIDOS / DB_TX)
+    participant SDK as SDK OpenAI<br/>(Cliente HTTP)
+    participant Server as Servidor OpenAI<br/>(API + Chat Template)
+    participant LLM as Modelo LLM<br/>(gpt-4o-mini)
+
+    Usuario->>Harness: executar_agente("Analise PED-200")
+    Harness->>Harness: Inicia memória [system, user]
+
+    loop Loop Não-Determinístico (while iteracao < max)
+        Harness->>SDK: chat.completions.create(mensagens, tools)
+        SDK->>Server: HTTPS POST (Payload JSON)
+        Server->>Server: Aplica Chat Template e Tokeniza
+        Server->>LLM: Sequência linear de tokens
+        LLM-->>Server: Predição: chamar tool(s) OU texto final
+        Server-->>SDK: Resposta JSON
+        SDK-->>Harness: Objeto msg_assistente
+        Harness->>Harness: Salva msg_assistente na memória
+
+        alt Modelo solicitou ferramenta(s) (tool_calls != vazio)
+            Harness->>Tools: Executa função Python (ex: consultar_pedido)
+            Tools-->>Harness: Retorna resultado (Observação JSON)
+            Harness->>Harness: Salva resultado na memória [role: "tool"]
+            Note over Harness,LLM: O loop reinicia enviando TODO o histórico atualizado
+        else Modelo decidiu encerrar (tool_calls == vazio)
+            Harness-->>Usuario: Imprime Resposta Final e encerra loop
+        end
+    end

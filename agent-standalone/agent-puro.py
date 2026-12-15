@@ -1,5 +1,9 @@
 import json
 from openai import OpenAI
+from dotenv import load_dotenv
+
+# 0. Carrega as variáveis do arquivo .env
+load_dotenv()
 
 client = OpenAI()
 
@@ -84,7 +88,7 @@ def executar_agente(pergunta_usuario: str, max_iteracoes: int = 10):
             tools=tools_schema,
         )
         msg_assistente = resposta.choices[0].message
-        mensagens.append(msg_assistente)
+        mensagens.append(msg_assistente) # sempre há uma concatenação de mensagens, para que seja enviado o contexto completo ao LLM
 
         # Condição de parada: o LLM decidiu que já tem evidências suficientes
         if not msg_assistente.tool_calls:
@@ -109,3 +113,11 @@ def executar_agente(pergunta_usuario: str, max_iteracoes: int = 10):
             })
 
     print("⚠️ Limite de iterações atingido!")
+
+# Adicione estas linhas no final do arquivo:
+if __name__ == "__main__":
+    print("=== TESTE 1: Pedido Simples (1 transação) ===")
+    executar_agente("Analise o pedido PED-100")
+
+    print("\n=== TESTE 2: Pedido Complexo (3 transações) ===")
+    executar_agente("Analise o pedido PED-200")
